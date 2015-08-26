@@ -4,14 +4,15 @@ Currently the following options are available for profiling in glretrace: _--pcp
 This is already a lot, but adding support for other metrics seems reasonable. The aim of this patchset is to improve profiling capabilities of glretrace.
 
 The following items describe what is included in the patchset:
-* add support for metric sources (backends) in glretrace via metric abstraction system
-* add GL_AMD_performance_monitor support
-* add GL_INTEL_performance_query support
-* make separate backend for supporting metrics available through old options, it is called "opengl" (perhaps, memory profiling (old _--pmem_) does not fit here very well with this name) 
+* add support for metric sources (backends) in glretrace via metric abstraction system  [b45c308](https://github.com/trtt/apitrace/commit/b45c308eeb3ea86dc9dcd4da0f5b607b3be91d0b)  [87a0777](https://github.com/trtt/apitrace/commit/87a07779ecc48249046d000ec87a57fd15112ff4)
+* add GL_AMD_performance_monitor support  [a5702de](https://github.com/trtt/apitrace/commit/a5702de906c51c3725f194f300806b189a995191)  [578aea8](https://github.com/trtt/apitrace/commit/578aea8033998daad58bd17acc0dc552a8fae99a)
+* add GL_INTEL_performance_query support  [13d23ab](https://github.com/trtt/apitrace/commit/13d23abc35a08390954f7da3cf5bc8d4e5bb4091)  [da28aa4](https://github.com/trtt/apitrace/commit/da28aa4c16e58dee21b71c152bff0f6b2d8e68fb)
+* make separate backend for supporting metrics available through old options, it is called "opengl" (perhaps, memory profiling (old _--pmem_) does not fit here very well with this name) [b90d800](https://github.com/trtt/apitrace/commit/b90d800f9fb8279ec3cac04762bd346a033e923d)  [e1dee91](https://github.com/trtt/apitrace/commit/e1dee91f2543fcb490d9f2c9a7e0e625c7e8b4ee)
 
 ## Metric abstraction system
-The idea is to have a general interface that can be used to leverage almost any metric collection system. The proposed interface is the abstract class _MetricBackend_. It is described here:
+The idea is to have a general interface that can be used to leverage almost any metric collection system. The proposed interface is the abstract class _MetricBackend_. It is described here: 
 https://github.com/trtt/apitrace/blob/metric_abstraction/retrace/metric_backend.hpp
+
 Basically, it is a simple class that defines several functions (among them _beginQuery/endQuery_) for profiling boundaries (frames, draw calls, all calls), selecting and querying available metrics, retrieving profiling results. Supporting new backends is as simple as implementing these functions for them and hiding backend-specific code there. Metrics in communication of backend with the outer world are referred by the structure _Metric_ (which is also defined in the same file). Metrics have some parameters and are divided into several groups.
 
 **What should be noted:**
@@ -23,13 +24,14 @@ Basically, it is a simple class that defines several functions (among them _begi
 3. It is supposed that metric data is stored in the backends and each backend takes care of it. Backend can be queried for the data. There is no unified storage.
 
 ## Changes in glretrace
-* runs in several passes
+* runs in several passes  [136411b](https://github.com/trtt/apitrace/commit/136411b993a1631260c553de8bc9a9102398bca6)
 
-* all the new code when possible is carried out into new file _metric_helper.cpp_ (which is just an addition to _glretrace_main.cpp_ and uses the same namespace and header).
+* all the new code when possible is carried out into new file [_metric_helper.cpp_](https://github.com/trtt/apitrace/blob/metric_abstraction/retrace/metric_helper.cpp) (which is just an addition to _glretrace_main.cpp_ and uses the same namespace and header).
+
 
   This includes the getBackend() function which is responsible for getting backends by name strings (so it basically links metric abstraction system with glretrace).  It also includes all the code needed to handle new CLI options.
 
-* new option --list-metrics
+* new option --list-metrics  [7f9933f](https://github.com/trtt/apitrace/commit/7f9933f49e543b1afd312567e0a0c6aae1dd5951)
 
   Lists all backends with metrics that are available.
 
@@ -37,7 +39,7 @@ Basically, it is a simple class that defines several functions (among them _begi
 
   Requires specification of the trace file -- it is needed to look at the type of the context created (different metrics might be available depending on that).
 
-* new options _--pframes, --pcalls, --pdrawcalls_
+* new options _--pframes, --pcalls, --pdrawcalls_  [87a0777](https://github.com/trtt/apitrace/commit/87a07779ecc48249046d000ec87a57fd15112ff4)
 
   These are the actual options for profiling.
 
@@ -51,11 +53,11 @@ Basically, it is a simple class that defines several functions (among them _begi
 
   Profiling is done sequentially for all enabled backends. Calls to backend profiling functions are done in the same places where the current (_--pcpu_, _--pgpu_, ...) profiling is done.
 
-* new option --gen-passes
+* new option --gen-passes  [bd29efe](https://github.com/trtt/apitrace/commit/bd29efe0940ebea5bf7ffb00d9e3331d56827b26)
 
   Just in case you are wondering how many passes it takes to get all the metrics you want. Simply outputs the number of passes.
 
-* new profiling output generation
+* new profiling output generation  [5769ff2](https://github.com/trtt/apitrace/commit/5769ff27e1196ac4f88c2a38b70a862490091466)  [260a97b](https://github.com/trtt/apitrace/commit/260a97babc44acf6a6fb49769616b54ffd774f0f)
 
   New class for handling profiling output -- _MetricWriter_.
   
@@ -74,7 +76,7 @@ Basically, it is a simple class that defines several functions (among them _begi
 
   All this data which occupies RAM cannot be dumped to the temporary file. For that to happen there should be a unified interface for all storage. This is incompatible with the design where each backend uses its own storage (and it is quite convenient considering how differently the data is obtained by the backends).
 
-  There is a kind of workaround to the problem. I wrote a simple custom allocator that allocates data in the growing file and mmaps it. So that memory in the RAM is backed up by the file and the actual RAM pages can be freed up if needed. This allocator can be used with stl containers. It is used by the _MetricWriter_ and it is passed to backends (they can use it where appropriate).
+  There is a kind of workaround to the problem. I wrote ([cd915f9](https://github.com/trtt/apitrace/commit/cd915f9f8745604fda4d259c68e64998e8c2f796)) a simple custom allocator that allocates data in the growing file and mmaps it. So that memory in the RAM is backed up by the file and the actual RAM pages can be freed up if needed. This allocator can be used with stl containers. It is used by the _MetricWriter_ and it is passed to backends ([2bdf873](https://github.com/trtt/apitrace/commit/2bdf873458453446798a6ddf205811aff1c7933f)) (they can use it where appropriate).
 
   https://github.com/trtt/apitrace/blob/metric_abstraction/retrace/mmap_allocator.hpp
 
@@ -96,4 +98,3 @@ Basically, it is a simple class that defines several functions (among them _begi
   
 
   
-
