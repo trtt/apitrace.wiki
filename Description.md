@@ -86,7 +86,7 @@ Basically, it is a simple class that defines several functions (among them _begi
 
 2. **Context switching**
 
-  Context switches (via MakeCurrent) are handled in the commit [4084ea1](https://github.com/trtt/apitrace/commit/4084ea195a2c6daea17dbccb38e092c8ffa38c72). It adds possibility to support switches by adding two functions to the interface: _pausePass(), continuePass()_. This commit also adds basic switching support in implemented backends (AMD_perfmon, INTEL_perfquery, opengl). But it is not final, there are some problems.
+  In OpenGL, a context switch is executed by calling MakeCurrent. Context switches are handled in the commit [e702ba4](https://github.com/trtt/apitrace/commit/e702ba4a845b5494f06e5fd0f9dac0ab4c5ce804). It adds possibility to support switches by adding two functions to the interface: _pausePass(), continuePass()_. This commit also adds basic switching support in implemented backends (AMD_perfmon, INTEL_perfquery, opengl). But it is not final, there are some problems.
   Since metrics are initially chosen for the first context encountered in the trace file, other contexts might not support all chosen metrics. This is not handled properly for "opengl" backend, for example. 
   Frame can be interrupted by a context switch. If it is also profiled, it is not clear what to do in this situation. In AMD_perfmon, INTEL_perfquery no data is saved for this frame; in "opengl" backend the part that was profiled before the context switch is saved (no particular reason, it was just simpler to do).
 
