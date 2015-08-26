@@ -37,6 +37,8 @@ Basically, it is a simple class that defines several functions (among them _begi
 
   Output includes all the information in the _Metric_ structure. Looks a bit ugly, but there is no other way to get this data.
 
+  [Example](https://github.com/trtt/apitrace/wiki/--list-metrics-example-output)
+
   Requires specification of the trace file -- it is needed to look at the type of the context created (different metrics might be available depending on that).
 
 * new options _--pframes, --pcalls, --pdrawcalls_  [87a0777](https://github.com/trtt/apitrace/commit/87a07779ecc48249046d000ec87a57fd15112ff4)
@@ -69,6 +71,8 @@ Basically, it is a simple class that defines several functions (among them _begi
   Why a new one is needed? Firstly, because new metrics have to be queried from backends and printed out. Also, currently (with --pgpu etc.) information about the profiled call is simply passed to the output every after the call. With the new metric abstraction system the output is generated at the end of the whole run (more about it below, in the part about memory consumption), so all the information about the call (name string, id, shader program) should be available there (there is also a question if this information is even needed, it is included just so the new/old outputs are similar). The simplest solution is to store this information in the memory, in the new class.
 
   Output format is 3 tsv (tab-separated) tables with metrics -- for frames, calls and draw calls.
+
+  [Example](https://github.com/trtt/apitrace/wiki/Profiling-example-output)
 
 ## Problematic places
 1. **Memory consumption**
