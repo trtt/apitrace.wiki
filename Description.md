@@ -49,7 +49,8 @@ Basically, it is a simple class that defines several functions (among them _begi
 
   `--pframes="backend1: [metric_group, metric_id], metric_name, ...; backend2: ..."`
 
-  For example: `--pframes="GL_INTEL_performance_query: Aggregated Core Array Active, [1,4], GPU Busy; opengl: Pixels Drawn" --pcalls="opengl: CPU Start" --pdrawcalls="GL_AMD_performance_monitor: [0,2]"`
+  For example: `--pframes="GL_INTEL_performance_query: Aggregated Core Array Active, [1,4], GPU Busy; opengl: Pixels Drawn" --pcalls="opengl: CPU Start"
+--pdrawcalls="GL_AMD_performance_monitor: [0,2]"`
 
   For given boundary and given backend a list of metrics to be profiled should be specified. Either by listing their names or ids (+group ids).
 
