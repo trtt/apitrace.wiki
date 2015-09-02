@@ -97,12 +97,6 @@ Basically, it is a simple class that defines several functions (among them _begi
   Since metrics are initially chosen for the first context encountered in the trace file, other contexts might not support all chosen metrics. This is not handled properly for "opengl" backend, for example. 
   Frame can be interrupted by a context switch. If it is also profiled, it is not clear what to do in this situation. In AMD_perfmon, INTEL_perfquery no data is saved for this frame; in "opengl" backend the part that was profiled before the context switch is saved (no particular reason, it was just simpler to do).
 
-3. **Regex in metric selection**
-
-  _std::regex_ is used for parsing new profiling options. It is quite fast, but std implementation uses recursion in the executor. Enabling about 10000 (that is how many counters are supported by amd_perfmon in AMD Catalyst drivers, for example) may result in the stack overflow.
-
-  So this code should probably be rewritten at some point.
-
 
   
 
